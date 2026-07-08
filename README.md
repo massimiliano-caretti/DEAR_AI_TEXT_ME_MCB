@@ -281,6 +281,33 @@ deterministic.
 - Inbound messages are **filtered by chat id**, so only replies from your own
   chat are ever acted upon.
 
+To report a vulnerability, please see [`SECURITY.md`](SECURITY.md).
+
+---
+
+## Disclaimer & liability
+
+This software is provided **"as is", without warranty of any kind**, express or
+implied, including but not limited to the warranties of merchantability, fitness
+for a particular purpose, and non-infringement (see the [MIT License](LICENSE)
+for the full text).
+
+In plain terms:
+
+- **Use at your own risk.** To the maximum extent permitted by law, the author
+  shall not be liable for any claim, damages, data loss, downtime, or other
+  liability arising from the use of, or inability to use, this software.
+- **You are responsible for your own credentials.** Keep your bot token secret.
+  If it leaks, revoke it immediately via `@BotFather`. The author is not
+  responsible for any consequence of exposed or misused credentials.
+- **You are responsible for how you use it.** You alone are accountable for the
+  content you send and receive, and for complying with the
+  [Telegram Bot API Terms of Service](https://core.telegram.org/bots/webapps#terms-of-service)
+  and all applicable laws and regulations in your jurisdiction.
+- **No affiliation.** This project is independent and is not affiliated with,
+  endorsed by, or sponsored by Telegram, Anthropic, Google, or OpenAI. All
+  trademarks belong to their respective owners (see [`NOTICE`](NOTICE)).
+
 ---
 
 ## License & attributions

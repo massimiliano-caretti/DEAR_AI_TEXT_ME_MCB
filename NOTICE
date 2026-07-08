@@ -36,11 +36,12 @@ matplotlib  (optional, "examples" extra only — not required by the library)
   Source  : https://github.com/matplotlib/matplotlib
 
 --------------------------------------------------------------------------------
-pytest, ruff, mypy  (development-only dependencies, "dev" extra)
+pytest, ruff, mypy, types-requests  (development-only dependencies, "dev" extra)
 --------------------------------------------------------------------------------
   Purpose : Testing, linting, and type checking. Not distributed with the
             library and not required to use it.
-  Licenses: MIT (pytest, ruff), MIT (mypy).
+  Licenses: MIT (pytest), MIT (ruff), MIT (mypy),
+            Apache License 2.0 (types-requests, part of python/typeshed).
 
 ================================================================================
 Trademarks
@@ -48,5 +49,14 @@ Trademarks
 
 "Telegram" is a trademark of Telegram Messenger Inc. This project communicates
 with the public Telegram Bot API but is NOT affiliated with, endorsed by, or
-sponsored by Telegram. All product and company names are the trademarks of
-their respective owners; their use here is for identification purposes only.
+sponsored by Telegram.
+
+The names "Claude" (Anthropic PBC), "Gemini" (Google LLC), and "ChatGPT"
+(OpenAI) are mentioned in the documentation and examples only to illustrate the
+kind of AI assistant this library can be used with. They are the trademarks of
+their respective owners. This project is NOT affiliated with, endorsed by, or
+sponsored by Anthropic, Google, or OpenAI, and does not bundle or depend on any
+of their software.
+
+All other product and company names are the trademarks of their respective
+owners; their use here is for identification purposes only.

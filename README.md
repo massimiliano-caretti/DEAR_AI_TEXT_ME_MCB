@@ -99,24 +99,91 @@ Requires **Python 3.9+**.
 
 ---
 
-## Setup (one time, ~2 minutes)
+## Create your Telegram bot (step by step)
 
-1. **Create a bot.** In Telegram, message [@BotFather](https://t.me/BotFather),
-   send `/newbot`, and copy the **token** it gives you.
-2. **Start a chat with your new bot** (send it any message). This is required so
-   the bot is allowed to message you back.
-3. **Find your chat id.** Open this URL in a browser (paste your token):
-   `https://api.telegram.org/bot<YOUR_TOKEN>/getUpdates` and read the
-   `"chat":{"id": ...}` value.
-4. **Configure your credentials** as environment variables:
+You need two things: a **bot token** and your **chat id**. Follow the steps
+below in order — they are written so you cannot get anything wrong. It takes
+about 3 minutes and is done only once. You will use the official **Telegram**
+app on your phone or computer.
 
-   ```bash
-   export DEAR_AI_TELEGRAM_TOKEN="123456789:your-bot-token"
-   export DEAR_AI_TELEGRAM_CHAT_ID="200000000"
+> 💡 **Read this first — it saves confusion.** A bot is like a phone line with
+> nobody answering: until *your program* is running, the bot will **not reply**
+> to your messages, and that is completely normal. The bot only "comes alive"
+> when you run one of the examples in this repository.
+
+### Part A — Create the bot and get the TOKEN
+
+1. Open Telegram and, in the search bar at the top, type **`BotFather`**. Open
+   the official one — it has a **blue checkmark ✔️**.
+2. Press **Start** (or send `/start`).
+3. Send this command: **`/newbot`**
+4. BotFather asks for a **name** (free text, e.g. `My AI Notifier`). Type it and
+   send.
+5. BotFather asks for a **username**. It must be **unique** and **end with the
+   word `bot`** (e.g. `my_ai_notifier_bot`). If it replies *"Sorry, this username
+   is already taken"*, just add a number and try again.
+6. Done! BotFather replies with a message containing a line like this:
+
+   ```
+   Use this token to access the HTTP API:
+   123456789:AAErToKeNexAmPlE-do-not-share-this-string
    ```
 
-   Or copy [`.env.example`](.env.example) to `.env` and install the `dotenv`
-   extra. **Never commit your real token** — `.env` is git-ignored.
+   👉 **That long string is your TOKEN.** Copy it *entirely* (the numbers, the
+   `:`, and the letters). Keep it secret — anyone with it can control your bot.
+
+> ✅ **Already have a bot?** Open BotFather → send **`/mybots`** → tap your bot →
+> **API Token**. If the buttons don't respond (it happens on desktop), just
+> **type your bot's username** (e.g. `@my_ai_notifier_bot`) as a normal message
+> to BotFather, and it will reply with the token.
+
+### Part B — Get your CHAT ID (where messages are delivered)
+
+The token alone is not enough: the bot must know **who** to write to (you).
+
+7. **Open a chat with your new bot and press Start.** Search for its username
+   (e.g. `@my_ai_notifier_bot`), open it, press **Start**, and send it any
+   message such as `hello`.
+   ⚠️ **This step is mandatory.** A bot is not allowed to message a person who
+   has never written to it first. Skipping this is the #1 cause of *"the bot
+   doesn't send me anything"*.
+8. Get your numeric chat id in the easiest way: in Telegram, search for
+   **`userinfobot`**, open it, press **Start**, and it replies with your **Id**
+   — a number like `200000000`. That number is your **CHAT ID**.
+
+### Part C — Save your credentials (never in the code)
+
+9. Copy the template file and open it:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+10. Put your two values into `.env` (replace the placeholders):
+
+    ```bash
+    DEAR_AI_TELEGRAM_TOKEN=123456789:AAErToKeNexAmPlE-do-not-share-this-string
+    DEAR_AI_TELEGRAM_CHAT_ID=200000000
+    ```
+
+11. Install the small helper that loads `.env` automatically, then you're ready:
+
+    ```bash
+    pip install ".[dotenv]"
+    ```
+
+> 🔒 **Security.** The `.env` file is already listed in `.gitignore`, so your
+> token will **never** be committed or uploaded. Never paste your token into
+> source code, screenshots, or public chats.
+
+### If something doesn't work (quick fixes)
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| You message the bot and it stays silent | Normal — no program is running yet | Run an example (e.g. `python examples/01_live_chat.py`) |
+| Error `401 Unauthorized` | The token is wrong or was revoked | Recheck it, or in BotFather → your bot → **Revoke current token** to get a fresh one (this keeps your bot, only the token changes) |
+| Error `400 chat not found` | Wrong chat id, or you never messaged the bot | Redo **step 7**, then recheck the chat id in **step 8** |
+| BotFather buttons don't react | Known Telegram glitch on desktop | Type the command/username as a normal message, or use the phone app |
 
 ---
 

@@ -1,0 +1,89 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+# =============================================================================
+# Project metadata
+# =============================================================================
+[project]
+name = "dear-ai-text-me"
+version = "0.1.0"
+description = "An agnostic two-way messaging bridge that lets an AI coding assistant text you: send progress updates, plots, and files, and receive your replies."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Massimiliano Caretti", email = "massimiliano.caretti@gmail.com" }]
+keywords = [
+    "telegram",
+    "notifications",
+    "ai-agent",
+    "chatops",
+    "bot",
+    "messaging",
+    "developer-tools",
+    "two-way",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Communications :: Chat",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+dependencies = [
+    "requests>=2.25,<3.0",
+]
+
+[project.optional-dependencies]
+# Load configuration from a .env file.
+dotenv = ["python-dotenv>=1.0"]
+# Dependencies needed to run the examples (e.g. rendering plots).
+examples = ["matplotlib>=3.5"]
+# Development and CI toolchain.
+dev = [
+    "pytest>=7.0",
+    "ruff>=0.4",
+    "mypy>=1.0",
+    "types-requests",
+]
+
+[project.urls]
+Homepage = "https://github.com/massimiliano-caretti/DEAR_AI_TEXT_ME_MCB"
+Repository = "https://github.com/massimiliano-caretti/DEAR_AI_TEXT_ME_MCB"
+Issues = "https://github.com/massimiliano-caretti/DEAR_AI_TEXT_ME_MCB/issues"
+Changelog = "https://github.com/massimiliano-caretti/DEAR_AI_TEXT_ME_MCB/blob/main/CHANGELOG.md"
+
+# =============================================================================
+# Packaging (src layout)
+# =============================================================================
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+dear_ai_text_me = ["py.typed"]
+
+# =============================================================================
+# Tooling configuration
+# =============================================================================
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py39"
+
+[tool.ruff.lint]
+# A pragmatic, well-known rule set: pyflakes, pycodestyle, isort, bugbear, pyupgrade.
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.mypy]
+python_version = "3.9"
+warn_unused_ignores = true
+disallow_untyped_defs = false

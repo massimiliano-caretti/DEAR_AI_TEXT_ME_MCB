@@ -1,0 +1,52 @@
+DEAR_AI_TEXT_ME_MCB
+Copyright (c) 2026 Massimiliano Caretti
+
+This product is licensed under the MIT License (see the LICENSE file).
+
+================================================================================
+Third-party components
+================================================================================
+
+This project's own source code is original and written from scratch. At runtime
+and during development it relies on the following independent, separately
+licensed components. Each remains the property of its respective authors and is
+governed by its own license; none of their source code is copied into this
+repository.
+
+--------------------------------------------------------------------------------
+requests  (runtime dependency)
+--------------------------------------------------------------------------------
+  Purpose : HTTP client used by the Telegram backend.
+  License : Apache License 2.0
+  Source  : https://github.com/psf/requests
+  Note    : The Apache-2.0 license is compatible with this project's MIT license.
+
+--------------------------------------------------------------------------------
+python-dotenv  (optional dependency, "dotenv" extra)
+--------------------------------------------------------------------------------
+  Purpose : Loading configuration from a local .env file.
+  License : BSD 3-Clause License
+  Source  : https://github.com/theskumar/python-dotenv
+
+--------------------------------------------------------------------------------
+matplotlib  (optional, "examples" extra only — not required by the library)
+--------------------------------------------------------------------------------
+  Purpose : Rendering demo plots in the example scripts.
+  License : Matplotlib License (BSD-compatible, PSF-based)
+  Source  : https://github.com/matplotlib/matplotlib
+
+--------------------------------------------------------------------------------
+pytest, ruff, mypy  (development-only dependencies, "dev" extra)
+--------------------------------------------------------------------------------
+  Purpose : Testing, linting, and type checking. Not distributed with the
+            library and not required to use it.
+  Licenses: MIT (pytest, ruff), MIT (mypy).
+
+================================================================================
+Trademarks
+================================================================================
+
+"Telegram" is a trademark of Telegram Messenger Inc. This project communicates
+with the public Telegram Bot API but is NOT affiliated with, endorsed by, or
+sponsored by Telegram. All product and company names are the trademarks of
+their respective owners; their use here is for identification purposes only.

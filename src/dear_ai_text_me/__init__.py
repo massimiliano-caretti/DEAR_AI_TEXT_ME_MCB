@@ -1,54 +1,75 @@
-"""dear_ai_text_me — an agnostic two-way messaging bridge for AI coding agents.
+# ==============================================================================
+# || NAME     : dear_ai_text_me/__init__.py
+# || FUNCTION : Package root: version and the public library API.
+# ==============================================================================
+"""Two-way messaging bridge between programs (or AI agents) and a human.
 
-Give an AI assistant (Claude, Gemini, ChatGPT, ...) working inside your editor a
-simple way to *text you*: progress updates, plots, and files — and to *listen*
-for your replies and commands.
+Usable as an async/sync Python library and as an MCP server.
 
-Quick start
------------
 >>> from dear_ai_text_me import Messenger
->>> bot = Messenger.from_env()          # reads DEAR_AI_TELEGRAM_* env vars
->>> bot.send_text("Training started ✅")
->>> answer = bot.ask("Continue to phase 2? (yes/no)")
->>> if answer and answer.lower().startswith("y"):
-...     ...  # keep going
+>>> with Messenger.from_env() as bot:                    # doctest: +SKIP
+...     bot.send_text("Training started")
+...     answer = bot.ask("Continue to phase 2? (yes/no)", timeout=120)
 
-The public API is intentionally tiny. See :class:`Messenger` for everything you
-need day to day; the ``channels`` subpackage is for extending the library to new
-backends.
+The MCP server lives in :mod:`dear_ai_text_me.mcp_server` (``mcp`` extra) and
+is not imported here, so the library works without MCP installed.
 """
 
-from __future__ import annotations
+import logging
 
-from .channels.base import Channel, IncomingMessage
-from .channels.telegram import TelegramChannel
-from .client import Messenger
-from .config import TelegramConfig
-from .exceptions import (
+__version__ = "0.2.0"
+
+from .attachments import AttachmentSource, load_attachment
+from .channels import (
+    Channel,
+    MemoryChannel,
+    TelegramChannel,
+    available_channels,
+    build_channel,
+    register_channel,
+)
+from .core import (
+    Attachment,
+    AttachmentError,
     ChannelError,
     ConfigurationError,
     DearAIError,
+    ErrorCode,
+    IncomingMessage,
+    InvalidInputError,
     MessageDeliveryError,
     ReplyTimeoutError,
+    Settings,
+    redact,
 )
+from .messenger import AsyncMessenger, Messenger
+from .observability import configure_logging
 
-__version__ = "0.1.0"
+logging.getLogger(__name__).addHandler(logging.NullHandler())
 
 __all__ = [
-    # Facade
-    "Messenger",
-    # Configuration
-    "TelegramConfig",
-    # Channels
+    "AsyncMessenger",
+    "Attachment",
+    "AttachmentError",
+    "AttachmentSource",
     "Channel",
-    "IncomingMessage",
-    "TelegramChannel",
-    # Exceptions
-    "DearAIError",
-    "ConfigurationError",
     "ChannelError",
+    "ConfigurationError",
+    "DearAIError",
+    "ErrorCode",
+    "IncomingMessage",
+    "InvalidInputError",
+    "MemoryChannel",
     "MessageDeliveryError",
+    "Messenger",
     "ReplyTimeoutError",
-    # Metadata
+    "Settings",
+    "TelegramChannel",
     "__version__",
+    "available_channels",
+    "build_channel",
+    "configure_logging",
+    "load_attachment",
+    "redact",
+    "register_channel",
 ]

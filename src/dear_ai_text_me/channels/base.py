@@ -1,133 +1,116 @@
-"""The agnostic messaging-channel contract.
+# ==============================================================================
+# || NAME     : channels/base.py
+# || FUNCTION : Asynchronous contract every messaging backend implements.
+# ==============================================================================
+"""The backend-agnostic channel contract.
 
-A :class:`Channel` is the abstraction that decouples the high-level
-:class:`~dear_ai_text_me.client.Messenger` from any specific messaging service.
-Telegram is the reference implementation shipped with the library, but adding
-Slack, Discord, e-mail, or a custom webhook only requires writing a new class
-that fulfils this contract — nothing in the client changes.
+A :class:`Channel` moves messages between the program and one human-facing
+service. It knows nothing about questions, subscriptions or MCP: those live in
+higher layers. Adding Slack, Discord or e-mail means writing one subclass and
+registering it in :mod:`dear_ai_text_me.channels.registry`.
 
-Design notes
-------------
-* Each channel owns an internal *read cursor* so callers can simply call
-  :meth:`poll_updates` repeatedly and receive only messages they have not seen
-  yet. This keeps the two-way API ergonomic and stateless for the caller.
-* Sending methods return an opaque, backend-defined message id (an ``int`` for
-  Telegram). Callers should treat it as an opaque handle.
+Contract rules:
+
+* ``send_*`` return the backend message id of the **last** message sent.
+* ``poll_updates`` advances an internal cursor: a message is returned once.
+* ``flush_pending`` discards everything queued before the call.
+* Errors are always :class:`~dear_ai_text_me.core.errors.DearAIError`.
 """
 
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
-from typing import Any
+from types import TracebackType
+from typing import Any, ClassVar
 
-from ..attachments import AttachmentSource
+from ..core.models import Attachment, IncomingMessage
 
-__all__ = ["IncomingMessage", "Channel"]
-
-
-# =============================================================================
-# Value object: a message received from the human
-# =============================================================================
-@dataclass(frozen=True)
-class IncomingMessage:
-    """A single inbound text message, normalised across backends.
-
-    Attributes
-    ----------
-    message_id:
-        Backend-specific identifier of the message.
-    chat_id:
-        Identifier of the chat the message came from, as a string.
-    text:
-        The plain-text body of the message (empty for non-text messages).
-    sender:
-        A human-readable sender label (username or first name) when available.
-    timestamp:
-        Unix epoch seconds of when the message was sent, when available.
-    raw:
-        The untouched payload from the backend, for advanced use cases.
-    """
-
-    message_id: int
-    chat_id: str
-    text: str
-    sender: str | None = None
-    timestamp: int | None = None
-    raw: dict = field(default_factory=dict, repr=False)
+__all__ = ["Channel"]
 
 
-# =============================================================================
-# The channel contract
-# =============================================================================
+# ******************************************************************************
+# * CHANNEL CONTRACT
+# * Outbound, inbound, introspection and lifecycle hooks.
+# ******************************************************************************
 class Channel(ABC):
-    """Abstract base class every messaging backend must implement."""
+    """Abstract base class for messaging backends."""
 
-    # ------------------------------------------------------------------ #
-    # Outbound
-    # ------------------------------------------------------------------ #
+    name: ClassVar[str] = "abstract"
+
+    # --- Outbound ------------------------------------------------------------
     @abstractmethod
-    def send_text(self, text: str) -> int:
-        """Send a plain-text message and return its backend message id."""
+    async def send_text(self, text: str) -> int:
+        """Send a text message, splitting it when it exceeds the backend limit.
 
-    @abstractmethod
-    def send_image(
-        self,
-        image: AttachmentSource,
-        caption: str | None = None,
-        *,
-        filename: str | None = None,
-    ) -> int:
-        """Send an image (rendered inline by the backend) with an optional caption."""
+        Args:
+            text: Non-blank message body.
 
-    @abstractmethod
-    def send_document(
-        self,
-        document: AttachmentSource,
-        caption: str | None = None,
-        *,
-        filename: str | None = None,
-    ) -> int:
-        """Send an arbitrary file as a downloadable document."""
-
-    # ------------------------------------------------------------------ #
-    # Inbound
-    # ------------------------------------------------------------------ #
-    @abstractmethod
-    def poll_updates(self, long_poll_timeout: float = 0.0) -> list[IncomingMessage]:
-        """Return new inbound messages since the last call.
-
-        Implementations advance their internal read cursor so the same message
-        is never returned twice.
-
-        Parameters
-        ----------
-        long_poll_timeout:
-            Seconds to wait for a message to arrive before returning an empty
-            list. ``0`` means return immediately with whatever is pending.
+        Returns:
+            The id of the last message sent.
         """
 
     @abstractmethod
-    def flush_pending(self) -> None:
-        """Discard any already-queued inbound messages and advance the cursor.
+    async def send_image(self, attachment: Attachment, caption: str | None = None) -> int:
+        """Send an image rendered inline by the backend.
 
-        Call this right before asking a question so that stale messages sent
-        earlier are not mistaken for the answer.
+        Args:
+            attachment: The loaded image.
+            caption: Optional caption.
+
+        Returns:
+            The id of the message sent.
         """
 
-    # ------------------------------------------------------------------ #
-    # Lifecycle
-    # ------------------------------------------------------------------ #
-    def close(self) -> None:  # noqa: B027 - intentional optional hook
-        """Release any resources held by the channel.
+    @abstractmethod
+    async def send_document(self, attachment: Attachment, caption: str | None = None) -> int:
+        """Send a file delivered as a download.
 
-        The default implementation does nothing; override when the backend owns
-        a network session or similar resource.
+        Args:
+            attachment: The loaded file.
+            caption: Optional caption.
+
+        Returns:
+            The id of the message sent.
         """
 
-    # Allow channels to be used as context managers.
-    def __enter__(self) -> Channel:
+    # --- Inbound -------------------------------------------------------------
+    @abstractmethod
+    async def poll_updates(self, timeout: float) -> list[IncomingMessage]:
+        """Return messages received since the previous call.
+
+        Args:
+            timeout: Seconds the backend may wait for a message (long poll).
+
+        Returns:
+            New messages from the configured chat, oldest first.
+        """
+
+    @abstractmethod
+    async def flush_pending(self) -> None:
+        """Discard every message queued before this call."""
+
+    # --- Introspection -------------------------------------------------------
+    @abstractmethod
+    async def describe(self) -> dict[str, Any]:
+        """Check connectivity and describe the backend identity.
+
+        Returns:
+            JSON-serialisable facts (backend name, bot identity, target chat).
+        """
+
+    # --- Lifecycle -----------------------------------------------------------
+    async def aclose(self) -> None:  # noqa: B027 - optional hook
+        """Release network sessions or other resources (default: nothing)."""
+
+    async def __aenter__(self) -> Channel:
+        """Enter an ``async with`` block."""
         return self
 
-    def __exit__(self, *exc_info: Any) -> None:
-        self.close()
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: TracebackType | None,
+    ) -> None:
+        """Close the channel when leaving an ``async with`` block."""
+        await self.aclose()

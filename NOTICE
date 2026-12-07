@@ -1,62 +1,79 @@
-DEAR_AI_TEXT_ME_MCB
+DEAR_AI_TEXT_ME_MCB  (Python package: dear-ai-text-me)
 Copyright (c) 2026 Massimiliano Caretti
 
 This product is licensed under the MIT License (see the LICENSE file).
 
 ================================================================================
-Third-party components
+1. Own code
 ================================================================================
 
-This project's own source code is original and written from scratch. At runtime
-and during development it relies on the following independent, separately
-licensed components. Each remains the property of its respective authors and is
-governed by its own license; none of their source code is copied into this
-repository.
-
---------------------------------------------------------------------------------
-requests  (runtime dependency)
---------------------------------------------------------------------------------
-  Purpose : HTTP client used by the Telegram backend.
-  License : Apache License 2.0
-  Source  : https://github.com/psf/requests
-  Note    : The Apache-2.0 license is compatible with this project's MIT license.
-
---------------------------------------------------------------------------------
-python-dotenv  (optional dependency, "dotenv" extra)
---------------------------------------------------------------------------------
-  Purpose : Loading configuration from a local .env file.
-  License : BSD 3-Clause License
-  Source  : https://github.com/theskumar/python-dotenv
-
---------------------------------------------------------------------------------
-matplotlib  (optional, "examples" extra only — not required by the library)
---------------------------------------------------------------------------------
-  Purpose : Rendering demo plots in the example scripts.
-  License : Matplotlib License (BSD-compatible, PSF-based)
-  Source  : https://github.com/matplotlib/matplotlib
-
---------------------------------------------------------------------------------
-pytest, ruff, mypy, types-requests  (development-only dependencies, "dev" extra)
---------------------------------------------------------------------------------
-  Purpose : Testing, linting, and type checking. Not distributed with the
-            library and not required to use it.
-  Licenses: MIT (pytest), MIT (ruff), MIT (mypy),
-            Apache License 2.0 (types-requests, part of python/typeshed).
+All source code, tests, documentation, images and the web GUI in this
+repository are original works of the author, released under the MIT License.
+No third-party source code is copied, vendored or bundled. Third-party packages
+are installed separately by the user's package manager and remain under their
+own licenses.
 
 ================================================================================
-Trademarks
+2. Third-party packages (installed, not distributed)
 ================================================================================
 
-"Telegram" is a trademark of Telegram Messenger Inc. This project communicates
-with the public Telegram Bot API but is NOT affiliated with, endorsed by, or
-sponsored by Telegram.
+Versions are those verified at release time. All licenses are permissive and
+compatible with distributing this project under the MIT License.
 
-The names "Claude" (Anthropic PBC), "Gemini" (Google LLC), and "ChatGPT"
-(OpenAI) are mentioned in the documentation and examples only to illustrate the
-kind of AI assistant this library can be used with. They are the trademarks of
-their respective owners. This project is NOT affiliated with, endorsed by, or
-sponsored by Anthropic, Google, or OpenAI, and does not bundle or depend on any
-of their software.
+Runtime (always installed)
+  httpx2              BSD-3-Clause   HTTP client for the Telegram Bot API
+  pydantic            MIT            data validation
+  pydantic-settings   MIT            configuration from environment / .env
+  anyio               MIT            asynchronous file access
 
-All other product and company names are the trademarks of their respective
-owners; their use here is for identification purposes only.
+Extra "mcp" (MCP server)
+  mcp, mcp-types      MIT            Model Context Protocol SDK
+    and, through it: starlette (BSD-3-Clause), uvicorn (BSD-3-Clause),
+    sse-starlette (BSD-3-Clause), python-multipart (Apache-2.0),
+    jsonschema (MIT), pyjwt (MIT), cryptography (Apache-2.0 OR BSD-3-Clause),
+    opentelemetry-api (Apache-2.0), typing-extensions (PSF-2.0)
+
+Extra "gui" (optional web GUI in gui/)
+  starlette           BSD-3-Clause   web framework
+  uvicorn             BSD-3-Clause   ASGI server
+  python-multipart    Apache-2.0     file-upload parsing
+
+Extra "examples" (example scripts only)
+  matplotlib          Matplotlib License (PSF-based, BSD-compatible)
+
+Extra "dev" (development only, never required at runtime)
+  pytest (MIT), pytest-asyncio (Apache-2.0), pytest-cov (MIT), ruff (MIT),
+  mypy (MIT)
+
+Not a dependency: the example examples/04_live_chat.py can optionally call the
+Anthropic Python SDK ("anthropic", MIT) if the user installs it separately.
+
+Apache-2.0 components: this project does not redistribute them, so their NOTICE
+obligations fall on whoever redistributes those packages (normally PyPI).
+
+================================================================================
+3. Trademarks
+================================================================================
+
+"Telegram" is a trademark of Telegram FZ-LLC and its affiliates. This
+project calls the public Telegram Bot API; it is NOT affiliated with, endorsed
+by or sponsored by Telegram.
+
+"Claude" and "Anthropic" are trademarks of Anthropic, PBC. "Model Context
+Protocol" (MCP) is an open protocol originally published by Anthropic. "Gemini"
+and "Google" are trademarks of Google LLC. "ChatGPT" and "OpenAI" are trademarks
+of OpenAI. "Python" is a registered trademark of the Python Software
+Foundation. "GitHub" is a trademark of GitHub, Inc. "Visual Studio Code" is a
+trademark of Microsoft Corporation. "Cursor" is a trademark of Anysphere, Inc.
+
+These names appear only to identify compatible software (nominative use). This
+project is NOT affiliated with, endorsed by or sponsored by any of these
+companies. All other names are the property of their respective owners.
+
+================================================================================
+4. Images
+================================================================================
+
+The logo (gui/static/img/mark.svg, docs/img/mark.svg) and the screenshots in
+docs/img/ were created for this project and are covered by its MIT License. The
+plot shown in the screenshots is synthetic demo data.

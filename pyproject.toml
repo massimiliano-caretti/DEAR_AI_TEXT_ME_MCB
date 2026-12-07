@@ -1,58 +1,66 @@
+# ==============================================================================
+# || NAME     : pyproject.toml
+# || FUNCTION : Packaging metadata, dependencies, entry points and tool
+# ||            configuration (pytest, ruff, mypy).
+# ==============================================================================
+
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
-# =============================================================================
-# Project metadata
-# =============================================================================
+# ******************************************************************************
+# * PROJECT METADATA
+# ******************************************************************************
 [project]
 name = "dear-ai-text-me"
-version = "0.1.0"
-description = "An agnostic two-way messaging bridge that lets an AI coding assistant text you: send progress updates, plots, and files, and receive your replies."
+version = "0.2.0"
+description = "Two-way messaging bridge between programs or AI agents and a human: an async Python library and an MCP server, with an optional, separate web GUI."
 readme = "README.md"
-requires-python = ">=3.9"
-license = { text = "MIT" }
-authors = [{ name = "Massimiliano Caretti", email = "massimiliano.caretti@gmail.com" }]
-keywords = [
-    "telegram",
-    "notifications",
-    "ai-agent",
-    "chatops",
-    "bot",
-    "messaging",
-    "developer-tools",
-    "two-way",
-]
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Massimiliano Caretti" }]
+keywords = ["mcp", "model-context-protocol", "telegram", "human-in-the-loop", "ai-agent", "notifications", "asyncio"]
 classifiers = [
     "Development Status :: 4 - Beta",
+    "Framework :: AsyncIO",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Communications :: Chat",
     "Topic :: Software Development :: Libraries :: Python Modules",
     "Typing :: Typed",
 ]
+# Core library: async HTTP, validated settings, structured concurrency helpers.
 dependencies = [
-    "requests>=2.25,<3.0",
+    "httpx2>=2.10,<3",
+    "pydantic>=2.7,<3",
+    "pydantic-settings>=2.7,<3",
+    "anyio>=4.4,<5",
 ]
 
 [project.optional-dependencies]
-# Load configuration from a .env file.
-dotenv = ["python-dotenv>=1.0"]
-# Dependencies needed to run the examples (e.g. rendering plots).
-examples = ["matplotlib>=3.5"]
-# Development and CI toolchain.
+# Model Context Protocol server.
+mcp = ["mcp>=2.3,<3"]
+# Optional web GUI (lives in the separate gui/ folder, not in the package).
+gui = ["starlette>=0.40", "uvicorn>=0.30", "python-multipart>=0.0.9"]
+# Plotting example.
+examples = ["matplotlib>=3.7"]
+# Everything a contributor needs.
 dev = [
-    "pytest>=7.0",
-    "ruff>=0.4",
-    "mypy>=1.0",
-    "types-requests",
+    "dear-ai-text-me[mcp,gui]",
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+    "pytest-cov>=5",
+    "ruff>=0.6",
+    "mypy>=1.11",
 ]
+
+[project.scripts]
+dear-ai-mcp = "dear_ai_text_me.mcp_server.server:main"
 
 [project.urls]
 Homepage = "https://github.com/massimiliano-caretti/DEAR_AI_TEXT_ME_MCB"
@@ -60,30 +68,51 @@ Repository = "https://github.com/massimiliano-caretti/DEAR_AI_TEXT_ME_MCB"
 Issues = "https://github.com/massimiliano-caretti/DEAR_AI_TEXT_ME_MCB/issues"
 Changelog = "https://github.com/massimiliano-caretti/DEAR_AI_TEXT_ME_MCB/blob/main/CHANGELOG.md"
 
-# =============================================================================
-# Packaging (src layout)
-# =============================================================================
+# ******************************************************************************
+# * PACKAGING (src layout)
+# ******************************************************************************
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
 dear_ai_text_me = ["py.typed"]
 
-# =============================================================================
-# Tooling configuration
-# =============================================================================
+# ******************************************************************************
+# * TESTS
+# ******************************************************************************
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "gui/tests"]
+pythonpath = ["src", "."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["integration: crosses module boundaries (still offline)"]
+filterwarnings = ["ignore::DeprecationWarning:pydantic.*"]
 
+# ******************************************************************************
+# * LINT AND FORMAT
+# ******************************************************************************
 [tool.ruff]
-line-length = 88
-target-version = "py39"
+line-length = 100
+target-version = "py311"
 
 [tool.ruff.lint]
-# A pragmatic, well-known rule set: pyflakes, pycodestyle, isort, bugbear, pyupgrade.
-select = ["E", "F", "I", "B", "UP"]
+select = ["E", "F", "W", "I", "B", "UP", "ASYNC", "SIM", "RUF", "D", "S", "PT", "C4", "RET"]
+ignore = ["D105", "D107", "S101", "RUF022", "ASYNC109"]
 
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D", "S", "PT018", "N802"]
+"gui/tests/**" = ["D", "S", "PT018"]
+"examples/**" = ["D", "S"]
+
+# ******************************************************************************
+# * TYPE CHECKING
+# ******************************************************************************
 [tool.mypy]
-python_version = "3.9"
-warn_unused_ignores = true
-disallow_untyped_defs = false
+python_version = "3.11"
+strict = true
+mypy_path = "src"
+packages = ["dear_ai_text_me"]
+plugins = ["pydantic.mypy"]

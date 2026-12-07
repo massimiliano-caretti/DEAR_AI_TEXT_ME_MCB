@@ -1,14 +1,20 @@
-"""Messaging backends.
+# ==============================================================================
+# || NAME     : channels/__init__.py
+# || FUNCTION : Public surface of the backend layer: contract, backends and
+# ||            the name-based registry.
+# ==============================================================================
+"""Messaging backends."""
 
-This subpackage groups the agnostic :class:`~.base.Channel` contract together
-with its concrete implementations. Telegram is the only backend shipped today,
-but the contract is designed so new backends (Slack, Discord, e-mail, custom
-webhooks) can be added without touching the rest of the library.
-"""
-
-from __future__ import annotations
-
-from .base import Channel, IncomingMessage
+from .base import Channel
+from .memory import MemoryChannel
+from .registry import available_channels, build_channel, register_channel
 from .telegram import TelegramChannel
 
-__all__ = ["Channel", "IncomingMessage", "TelegramChannel"]
+__all__ = [
+    "Channel",
+    "MemoryChannel",
+    "TelegramChannel",
+    "available_channels",
+    "build_channel",
+    "register_channel",
+]

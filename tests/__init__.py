@@ -1,1 +1,5 @@
-"""Test suite for dear_ai_text_me."""
+# ==============================================================================
+# || NAME     : tests/__init__.py
+# || FUNCTION : Marks the folder as a package so test modules share fixtures.
+# ==============================================================================
+"""Test package."""

@@ -1,51 +1,58 @@
 # Contributing
 
-Thank you for your interest in improving **DEAR_AI_TEXT_ME_MCB**! This guide
-keeps contributions smooth and consistent.
+Thank you for helping improve **DEAR_AI_TEXT_ME_MCB**. This page lists the
+rules a change must follow to be merged.
 
-## Getting started
+## Set-up
 
 ```bash
-git clone https://github.com/your-username/DEAR_AI_TEXT_ME_MCB.git
+git clone https://github.com/massimiliano-caretti/DEAR_AI_TEXT_ME_MCB.git
 cd DEAR_AI_TEXT_ME_MCB
-python -m venv .venv && source .venv/bin/activate   # optional but recommended
-pip install ".[dev]"
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
 ```
 
-## Before opening a pull request
-
-Please make sure the full local check passes:
+## Checks every pull request must pass
 
 ```bash
-pytest            # tests must pass (they need no network)
-ruff check .      # no lint errors
-mypy src          # no new type errors
+pytest                       # 181 offline tests: unit, integration, GUI
+ruff check . && ruff format --check .
+mypy --strict src gui
 ```
 
-## Coding conventions
+The tests never touch the network and never read your `.env`: a fixture clears
+every `DEAR_AI_*` variable and runs each test in a temporary directory.
 
-- **Language:** all code, comments, docstrings, and identifiers are in English.
-- **Style:** enforced by `ruff` (line length 88). Run `ruff format .` if desired.
-- **Modularity:** keep each module focused and separate concerns with clear
-  section headers, as in the existing files.
-- **Docstrings:** every public function, class, and module has a docstring
-  explaining *what* it does and *why*.
-- **No secrets:** never commit credentials. Configuration comes from the
-  environment or a git-ignored `.env` file.
+## Conventions
 
-## Adding a new messaging backend
+| Rule | Detail |
+|---|---|
+| Language | Code, comments, docstrings and documentation in English. |
+| File header | Every file starts with a box that gives its `NAME` and `FUNCTION`. |
+| Block separators | Logical blocks are framed with `# ****` lines that name and explain the block. |
+| Docstrings | Google style (`Args:`, `Returns:`, `Raises:`), enforced by ruff `D`. |
+| Configuration | No hard-coded values: add a field to `core/settings.py` (`DEAR_AI_*`) and document it in `.env.example`. |
+| Errors | Raise a `DearAIError` subclass with an `ErrorCode`; never let an exception escape an MCP tool or a GUI endpoint. |
+| Logging | Use `observability.get_logger`; time new operations with `@traced("area.name")`. Never log a secret. |
+| Async | I/O is `async`; blocking calls are not allowed on the event loop (ruff `ASYNC`). |
+| Isolation | The package never imports from `gui/`; the library and its tests must pass with `gui/` deleted. |
 
-Implement the abstract methods of
-[`Channel`](src/dear_ai_text_me/channels/base.py), add unit tests that use an
-in-memory fake (see [`tests/`](tests/) for the pattern), and document it in the
-README. Do not add a heavy dependency without discussing it first in an issue.
+## Adding a messaging backend
 
-## Reporting bugs & requesting features
+1. Subclass `dear_ai_text_me.channels.Channel` and implement its async methods.
+2. Register it with `register_channel("name", factory)` in `channels/registry.py`.
+3. Add unit tests with an in-memory fake (see `tests/fakes/telegram_api.py`).
 
-Open an issue with a clear title, the steps to reproduce (for bugs), and what
-you expected to happen. Minimal reproducible examples are hugely appreciated.
+## Adding an MCP feature
 
-## License
+1. Create `features/<name>.py` with a `register(server, runtime)` function and a
+   `FEATURE = Feature(...)` declaration. Wrap every tool in `tool_guard`.
+2. Add it to `ALL_FEATURES` in `features/registry.py`.
+3. Add integration tests in `tests/integration/test_mcp_server.py`.
 
-By contributing, you agree that your contributions are licensed under the
-project's [MIT License](LICENSE).
+## Commits and licensing
+
+Keep commits focused, with imperative messages (`fix(telegram): ...`). By
+contributing you agree that your contribution is licensed under the project's
+[MIT License](LICENSE). Do not add a dependency whose license is not
+permissive (MIT, BSD, Apache-2.0, PSF, ISC) without discussing it first.

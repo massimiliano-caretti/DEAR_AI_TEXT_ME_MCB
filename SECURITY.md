@@ -2,51 +2,38 @@
 
 ## Supported versions
 
-This project is in early development. Security fixes are applied to the latest
-released version only.
-
-| Version | Supported          |
-| ------- | ------------------ |
-| 0.1.x   | :white_check_mark: |
-| < 0.1   | :x:                |
+| Version | Supported |
+| ------- | --------- |
+| 0.2.x   | ✅ |
+| < 0.2   | ❌ (contains known token-leak and duplicate-send bugs; upgrade) |
 
 ## Reporting a vulnerability
 
-**Please do not report security vulnerabilities through public GitHub issues,
-discussions, or pull requests.**
+**Do not report vulnerabilities in public issues, discussions or pull requests.**
+Use GitHub's
+[Private Vulnerability Reporting](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability):
+open the **Security** tab of this repository and choose **Report a vulnerability**.
 
-Instead, report them privately using GitHub's built-in
-**[Private Vulnerability Reporting](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability)**:
+Please include the affected version, the impact, the steps to reproduce (a
+minimal proof of concept helps) and, if you have one, a suggested fix. This is a
+personal open-source project maintained on a best-effort basis: there is no
+guaranteed response time. Confirmed issues are fixed in a new release and the
+reporter is credited unless they ask not to be.
 
-1. Go to the **Security** tab of this repository.
-2. Click **Report a vulnerability**.
-3. Fill in the form with as much detail as possible.
+## Threat model
 
-Please include, where applicable:
-
-- a description of the issue and its potential impact,
-- the steps to reproduce it (a minimal proof of concept helps a lot),
-- the affected version(s),
-- any suggested remediation.
-
-You can expect an initial acknowledgement within a reasonable time frame. Once
-the issue is confirmed and fixed, a new release will be published and the
-reporter credited, unless anonymity is requested.
-
-## Handling your own credentials
-
-This library never stores or transmits your credentials anywhere other than to
-the messaging backend you configure (e.g. the official Telegram Bot API).
-Nevertheless, protecting your bot token is **your** responsibility:
-
-- Keep the token in a local, git-ignored `.env` file — never in source code.
-- If a token is ever exposed, revoke it immediately via `@BotFather`
-  (**Revoke current token**) and generate a new one.
-- Restrict inbound handling to your own chat id (this library does so by
-  default).
+| Asset or risk | What the software does | What remains your responsibility |
+|---|---|---|
+| Bot token | Read from the environment or `.env` only. Redacted in `repr`, logs, tracebacks, error messages, the MCP `config` resource and the GUI. | Keep `.env` private; revoke a leaked token in @BotFather (**Revoke current token**). |
+| Who can steer your program | Only messages from the configured chat are accepted. | In a group, every member of that chat can reply. Use a private chat for sensitive decisions. |
+| An AI agent sending local files | `send_image` / `send_file` read any readable path unless `DEAR_AI_ALLOWED_ATTACHMENT_DIRS` is set. | Set the allow-list when an agent drives the MCP server. |
+| Message content | Sent over HTTPS to the Telegram Bot API. Bot chats are **not** end-to-end encrypted. | Do not send secrets, personal data or regulated data through the chat. |
+| Prompt injection | Replies are returned as plain text. The library never executes them. | Treat replies (and anything a chat member writes) as untrusted input to your agent. |
+| Web GUI | Binds to `127.0.0.1`, rejects unknown `Host` headers (DNS rebinding), requires a custom header on state-changing requests (CSRF), and inserts all text as text, never as HTML. | The GUI has **no login**: do not expose it on a network. |
+| MCP over HTTP | Binds to `127.0.0.1` by default. | The MCP HTTP transports have no authentication here: keep them on localhost or put them behind your own authenticated proxy. |
 
 ## Scope
 
-This policy covers the source code in this repository. Vulnerabilities in
-third-party dependencies (see [`NOTICE`](NOTICE)) should be reported to their
-respective maintainers.
+This policy covers the code in this repository. Report vulnerabilities in
+dependencies (see [`NOTICE`](NOTICE)) to their maintainers, and issues in
+Telegram itself to Telegram.

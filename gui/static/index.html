@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<!--
+==============================================================================
+|| NAME     : gui/static/index.html
+|| FUNCTION : Single-page shell of the optional web GUI: header, live
+||            conversation, composer (message / ask / image / file) and the
+||            status, activity and configuration panels.
+==============================================================================
+-->
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Dear AI, Text Me — Console</title>
+  <link rel="icon" href="img/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <!-- ******************************************************************
+       * HEADER
+       * Brand, live connection state, theme switch.
+       ****************************************************************** -->
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand__mark" src="img/mark.svg" alt="" width="30" height="30">
+      <div>
+        <h1 class="brand__name">Dear AI, Text Me</h1>
+        <p class="brand__sub">Console · <span id="version">v—</span></p>
+      </div>
+    </div>
+    <div class="topbar__right">
+      <div class="pill" id="connection" data-state="checking" role="status" aria-live="polite">
+        <span class="pill__dot"></span><span class="pill__label">Checking…</span>
+      </div>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle light or dark theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- ****************************************************************
+         * CONVERSATION
+         * Timeline of what was sent and what the human replied.
+         **************************************************************** -->
+    <section class="card conversation" aria-labelledby="conv-title">
+      <div class="card__head">
+        <h2 id="conv-title">Conversation</h2>
+        <span class="live" id="live" data-state="off"><span class="live__dot"></span><span id="live-label">Inbox closed</span></span>
+      </div>
+
+      <div class="banner" id="setup-banner" hidden>
+        <strong>Backend not configured.</strong>
+        <p id="setup-message"></p>
+        <ol>
+          <li>Create <code>.env</code> next to where you start the GUI (copy <code>.env.example</code>).</li>
+          <li>Set <code>DEAR_AI_TELEGRAM_TOKEN</code> and <code>DEAR_AI_TELEGRAM_CHAT_ID</code>.</li>
+          <li>Or try it offline: <code>DEAR_AI_CHANNEL=memory</code> and <code>DEAR_AI_MEMORY_ECHO=true</code>.</li>
+        </ol>
+      </div>
+
+      <ol class="timeline" id="timeline" aria-live="polite" aria-label="Messages">
+        <li class="empty" id="empty-state">
+          <svg viewBox="0 0 120 80" aria-hidden="true" class="empty__art">
+            <rect x="6" y="10" width="64" height="30" rx="10" class="art-a"/>
+            <rect x="50" y="44" width="64" height="26" rx="10" class="art-b"/>
+            <circle cx="22" cy="25" r="3" class="art-dot"/><circle cx="34" cy="25" r="3" class="art-dot"/><circle cx="46" cy="25" r="3" class="art-dot"/>
+          </svg>
+          <p class="empty__title">No messages yet</p>
+          <p class="empty__text">Send a message, ask a question, or share a plot. Replies from the chat appear here live.</p>
+        </li>
+      </ol>
+
+      <!-- ************************************************************
+           * COMPOSER
+           * One form per operation; tabs switch between them.
+           ************************************************************ -->
+      <div class="composer">
+        <div class="tabs" role="tablist" aria-label="Operation">
+          <button role="tab" class="tab" id="tab-text" aria-selected="true" aria-controls="pane-text" data-tab="text"><kbd>1</kbd> Message</button>
+          <button role="tab" class="tab" id="tab-ask" aria-selected="false" aria-controls="pane-ask" data-tab="ask"><kbd>2</kbd> Ask</button>
+          <button role="tab" class="tab" id="tab-image" aria-selected="false" aria-controls="pane-image" data-tab="image"><kbd>3</kbd> Image</button>
+          <button role="tab" class="tab" id="tab-file" aria-selected="false" aria-controls="pane-file" data-tab="file"><kbd>4</kbd> File</button>
+        </div>
+
+        <form class="pane" id="pane-text" role="tabpanel" aria-labelledby="tab-text" data-op="text">
+          <label class="sr-only" for="text-input">Message</label>
+          <textarea id="text-input" name="text" rows="2" placeholder="Write a message… (Ctrl+Enter to send)" required></textarea>
+          <button class="btn btn--primary" type="submit">Send</button>
+        </form>
+
+        <form class="pane" id="pane-ask" role="tabpanel" aria-labelledby="tab-ask" data-op="ask" hidden>
+          <label class="sr-only" for="ask-input">Question</label>
+          <textarea id="ask-input" name="question" rows="2" placeholder="Ask something and wait for the reply, e.g. “Deploy now? (yes/no)”" required></textarea>
+          <div class="pane__side">
+            <label class="field">
+              <span>Wait</span>
+              <select name="timeout" id="ask-timeout">
+                <option value="60">1 min</option>
+                <option value="300" selected>5 min</option>
+                <option value="900">15 min</option>
+                <option value="3600">1 h</option>
+              </select>
+            </label>
+            <button class="btn btn--primary" type="submit">Ask</button>
+          </div>
+        </form>
+
+        <form class="pane pane--upload" id="pane-image" role="tabpanel" aria-labelledby="tab-image" data-op="image" hidden>
+          <label class="drop" data-accept="image">
+            <input type="file" name="file" accept="image/*" required>
+            <span class="drop__icon" aria-hidden="true">⬆</span>
+            <span class="drop__text">Drop an image or <u>browse</u></span>
+            <span class="drop__hint">PNG / JPEG, up to 10 MB on Telegram</span>
+          </label>
+          <input class="caption" type="text" name="caption" maxlength="1024" placeholder="Caption (optional)">
+          <button class="btn btn--primary" type="submit">Send image</button>
+        </form>
+
+        <form class="pane pane--upload" id="pane-file" role="tabpanel" aria-labelledby="tab-file" data-op="file" hidden>
+          <label class="drop" data-accept="file">
+            <input type="file" name="file" required>
+            <span class="drop__icon" aria-hidden="true">⬆</span>
+            <span class="drop__text">Drop any file or <u>browse</u></span>
+            <span class="drop__hint">CSV, PDF, logs… up to 50 MB on Telegram</span>
+          </label>
+          <input class="caption" type="text" name="caption" maxlength="1024" placeholder="Caption (optional)">
+          <button class="btn btn--primary" type="submit">Send file</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ****************************************************************
+         * SIDE PANELS
+         * Status, measured activity, redacted configuration, shortcuts.
+         **************************************************************** -->
+    <aside class="side">
+      <section class="card" aria-labelledby="status-title">
+        <div class="card__head">
+          <h2 id="status-title">Status</h2>
+          <button class="btn btn--ghost btn--sm" id="refresh" type="button">Re-check</button>
+        </div>
+        <dl class="facts" id="facts">
+          <div><dt>Backend</dt><dd id="f-backend">—</dd></div>
+          <div><dt>Bot</dt><dd id="f-bot">—</dd></div>
+          <div><dt>Chat</dt><dd id="f-chat">—</dd></div>
+          <div><dt>Inbound poller</dt><dd id="f-poller">—</dd></div>
+          <div><dt>Delivered / unread</dt><dd id="f-counts">—</dd></div>
+        </dl>
+      </section>
+
+      <section class="card" aria-labelledby="activity-title">
+        <div class="card__head">
+          <h2 id="activity-title">Activity</h2>
+          <span class="muted small">latency, ms</span>
+        </div>
+        <ol class="activity" id="activity"><li class="muted small">Operations you run appear here.</li></ol>
+      </section>
+
+      <section class="card">
+        <details>
+          <summary><h2>Configuration</h2><span class="muted small">secrets redacted</span></summary>
+          <pre class="config" id="config">—</pre>
+        </details>
+      </section>
+
+      <section class="card card--quiet">
+        <h2>Shortcuts</h2>
+        <ul class="shortcuts">
+          <li><kbd>Ctrl</kbd>+<kbd>Enter</kbd> send</li>
+          <li><kbd>1</kbd>–<kbd>4</kbd> switch operation</li>
+          <li><kbd>/</kbd> focus the composer</li>
+        </ul>
+      </section>
+    </aside>
+  </main>
+
+  <div class="toasts" id="toasts" aria-live="assertive"></div>
+  <template id="tpl-message">
+    <li class="msg">
+      <div class="msg__bubble">
+        <div class="msg__meta"><span class="chip"></span><time></time><span class="msg__id"></span></div>
+        <div class="msg__body"></div>
+      </div>
+    </li>
+  </template>
+</body>
+</html>
